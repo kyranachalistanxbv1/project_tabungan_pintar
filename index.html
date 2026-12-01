@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CREPPY PROJECT V3</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Special+Elite&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #030303;
+    color: white;
+    font-family: 'Special Elite', monospace;
+    overflow-x: hidden;
+}
+
+header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #392020;
+    background: #080808;
+}
+
+.logo {
+    font-family: 'Cinzel', serif;
+    color: #b51d1d;
+    letter-spacing: 3px;
+}
+
+.status {
+    color: #777;
+    font-size: 11px;
+}
+
+main {
+    width: min(950px, 94%);
+    margin: 30px auto;
+}
+
+.panel {
+    display: none;
+    animation: appear .5s ease;
+}
+
+.panel.active {
+    display: block;
+}
+
+@keyframes appear {
+    from {opacity: 0; transform: translateY(12px)}
+    to {opacity: 1; transform: translateY(0)}
+}
+
+h1, h2 {
+    font-family: 'Cinzel', serif;
+}
+
+h1 {
+    font-size: clamp(48px, 10vw, 90px);
+    line-height: 1;
+    text-shadow: 0 0 25px #690000;
+}
+
+h1 span, h2 {
+    color: #a71919;
+}
+
+p {
+    line-height: 1.9;
+    color: #ccc;
+}
+
+button {
+    padding: 16px;
+    width: 100%;
+    background: rgba(8,8,8,.95);
+    border: 1px solid #612323;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+button:hover {
+    background: #400909;
+    border-color: red;
+    box-shadow: 0 0 15px #8b0000;
+}
+
+button:active {
+    transform: scale(.98);
+}
+
+.menu {
+    min-height: 75vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+}
+
+.menu-buttons {
+    display: grid;
+    gap: 12px;
+    width: min(100%, 350px);
+}
+
+.subtitle {
+    color: #a71919;
+    letter-spacing: 5px;
+    font-size: 12px;
+}
+
+.game-scene {
+    height: 350px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid #542222;
+    margin-bottom: 25px;
+    background-color: #151515;
+}
+
+.game-scene::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        0deg,
+        rgba(0,0,0,.85),
+        transparent 65%
+    );
+}
+
+.scene-label {
+    position: absolute;
+    bottom: 18px;
+    left: 20px;
+    z-index: 2;
+    color: white;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 3px;
+    font-size: 20px;
+}
+
+.flashlight {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(
+        circle 130px at var(--x,50%) var(--y,50%),
+        rgba(255,255,220,.13),
+        rgba(0,0,0,.25) 60%,
+        rgba(0,0,0,.86) 100%
+    );
+}
+
+.fog {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(190,190,190,.07),
+        transparent
+    );
+    animation: fogMove 9s ease-in-out infinite alternate;
+}
+
+@keyframes fogMove {
+    from {transform: translateX(-15%)}
+    to {transform: translateX(15%)}
+}
+
+.game-info {
+    padding: 22px;
+    background: #0d0d0d;
+    border: 1px solid #302020;
+}
+
+.game-info h2 {
+    margin-bottom: 15px;
+}
+
+.description {
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.notice {
+    background: #1c0c0c;
+    border-left: 3px solid #a71919;
+    padding: 15px;
+    margin: 15px 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #ddd;
+}
+
+.choices {
+    display: grid;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.inventory {
+    background: #080808;
+    padding: 18px;
+    border: 1px solid #382222;
+    margin-top: 20px;
+}
+
+.inventory h3 {
+    color: #a71919;
+    font-family: 'Cinzel', serif;
+    margin-bottom: 12px;
+}
+
+.items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.item {
+    padding: 9px;
+    border: 1px solid #664040;
+    color: #ccc;
+    font-size: 12px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+input {
+    background: #050505;
+    border: 1px solid #a71919;
+    padding: 15px;
+    width: 100%;
+    color: white;
+    text-align: center;
+    font-size: 20px;
+    margin: 15px 0;
+}
+
+.settings-box {
+    display: grid;
+    gap: 15px;
+}
+
+footer {
+    text-align: center;
+    color: #555;
+    font-size: 11px;
+    padding: 25px;
+}
+
+#message {
+    position: fixed;
+    top: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #210707;
+    border: 1px solid #a71919;
+    padding: 18px;
+    z-index: 10;
+    width: min(85%, 350px);
+    text-align: center;
+    display: none;
+}
+
+#message.show {
+    display: block;
+    animation: appear .3s;
+}
+
+.shake {
+    animation: shake .35s;
+}
+
+@keyframes shake {
+    0%,100% {transform: translateX(0)}
+    25% {transform: translateX(-7px)}
+    50% {transform: translateX(7px)}
+    75% {transform: translateX(-4px)}
+}
+
+@media(max-width:600px) {
+    header {padding: 16px}
+    .status {font-size: 9px}
+    main {margin: 20px auto}
+    .game-scene {height: 240px}
+    button {padding: 18px}
+    .game-info {padding: 16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">CREPPY PROJECT</div>
+    <div class="status">HORROR EXPERIENCE V3</div>
+</header>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="panel active">
+    <div class="menu">
+        <p class="subtitle">AN INTERACTIVE HORROR EXPERIENCE</p>
+        <h1>CREPPY<br><span>PROJECT</span></h1>
+
+        <p>
+            A mysterious place.<br>
+            A story you cannot escape...
+        </p>
+
+        <div class="menu-buttons">
+            <button onclick="newGame()">▶ NEW GAME</button>
+            <button onclick="show('story')">STORY</button>
+            <button onclick="show('settings')">SETTINGS</button>
+        </div>
+    </div>
+</section>
+
+<!-- STORY -->
+<section id="story" class="panel">
+    <h2>THE LOST HOUSE</h2>
+    <br>
+    <p>
+        Tahun 2026. Sebuah rumah tua ditemukan di
+        tengah hutan. Lima orang datang untuk
+        mengungkap rahasia yang tersembunyi di sana.
+        <br><br>
+        Namun sebuah pesan ditemukan di depan pintu:
+        <br><br>
+        "Jangan percaya pada suara yang memanggil namamu."
+    </p>
+    <br>
+    <button onclick="show('home')">BACK</button>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="panel">
+    <h2>SETTINGS</h2>
+    <br>
+    <div class="settings-box">
+        <button id="soundButton" onclick="toggleSound()">
+            AMBIENCE: OFF
+        </button>
+        <button onclick="show('home')">BACK TO MENU</button>
+    </div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="panel">
+
+    <div class="game-scene" id="scene">
+        <div class="flashlight" id="flashlight"></div>
+        <div class="fog"></div>
+        <div class="scene-label" id="sceneLabel">
+            THE FOREST
+        </div>
+    </div>
+
+    <div class="game-info">
+        <p class="subtitle" id="chapter">CHAPTER 01</p>
+        <br>
+        <h2 id="sceneTitle">THE DARK FOREST</h2>
+
+        <p class="description" id="sceneText"></p>
+
+        <div class="notice" id="notice"></div>
+
+        <div id="puzzleArea" class="hidden">
+            <input id="codeInput" type="number"
+            placeholder="ENTER 4 DIGIT CODE"
+            inputmode="numeric">
+            <button onclick="checkCode()">UNLOCK DOOR</button>
+        </div>
+
+        <div class="choices" id="choices"></div>
+    </div>
+
+    <div class="inventory">
+        <h3>YOUR INVENTORY</h3>
+        <div class="items" id="items">
+            <span class="item">EMPTY</span>
+        </div>
+    </div>
+
+    <br>
+    <button onclick="show('home')">EXIT GAME</button>
+
+</section>
+
+</main>
+
+<footer>
+    © 2026 CREPPY PROJECT
+    <br><br>
+    SURVIVE THE UNKNOWN
+</footer>
+
+<div id="message"></div>
+
+<script>
+
+// GAME DATA
+
+let inventory = [];
+let soundOn = false;
+let audioContext = null;
+let oscillator = null;
+let gainNode = null;
+
+const scenes = {
+    forest: {
+        chapter: "CHAPTER 01",
+        title: "THE DARK FOREST",
+        image: "https://images.unsplash.com/photo-1511497584788-876760111969?w=1400",
+        text: "Kamu berjalan melewati hutan yang gelap. Di kejauhan terlihat sebuah rumah tua. Cahaya kecil muncul dari salah satu jendelanya.",
+        notice: "Kamu merasa sedang diperhatikan.",
+        choices: [
+            ["MASUK KE RUMAH", "entrance"],
+            ["PERIKSA TAMAN", "garden"]
+        ]
+    },
+
+    garden: {
+        chapter: "CHAPTER 01",
+        title: "THE GARDEN",
+        image: "https://images.unsplash.com/photo-1448375240586-882707db888b?w=1400",
+        text: "Di bawah pohon tua terdapat sebuah benda berkarat. Sepertinya benda itu adalah kunci rumah.",
+        notice: "ITEM FOUND: RUSTY KEY",
+        choices: [
+            ["MASUK KE RUMAH", "entrance"]
+        ]
+    },
+
+    entrance: {
+        chapter: "CHAPTER 02",
+        title: "THE ENTRANCE",
+        image: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=1400",
+        text: "Pintu rumah terbuka. Udara dingin keluar dari dalam. Kamu melihat ruang tamu, tangga ke lantai atas, dan pintu bawah tanah.",
+        notice: "Suara langkah terdengar dari lantai atas.",
+        choices: [
+            ["RUANG TAMU", "living"],
+            ["LANTAI ATAS", "upstairs"],
+            ["BASEMENT", "basement"]
+        ]
+    },
+
+    living: {
+        chapter: "CHAPTER 02",
+        title: "THE LIVING ROOM",
+        image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1400",
+        text: "Di atas meja terdapat catatan tua. Kamu membacanya dan menemukan tahun yang ditulis berulang kali.",
+        notice: "PETUNJUK: 1937. Jangan lupakan angka ini.",
+        choices: [
+            ["PERIKSA LANTAI ATAS", "upstairs"],
+            ["KEMBALI", "entrance"]
+        ]
+    },
+
+    upstairs: {
+        chapter: "CHAPTER 03",
+        title: "THE SECOND FLOOR",
+        image: "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1400",
+        text: "Sebuah pintu besi menghalangi jalan. Terdapat panel kode di sebelahnya.",
+        notice: "Empat angka dibutuhkan untuk membuka pintu.",
+        choices: [
+            ["MASUKKAN KODE", "puzzle"],
+            ["KEMBALI", "entrance"]
+        ]
+    },
+
+    basement: {
+        chapter: "CHAPTER 03",
+        title: "THE BASEMENT",
+        image: "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1400",
+        text: "Pintu bawah tanah terkunci. Lubang kunci terlihat di bagian tengah.",
+        notice: "Kamu membutuhkan Rusty Key.",
+        choices: [
+            ["GUNAKAN KUNCI", "secret"],
+            ["KEMBALI", "entrance"]
+        ]
+    },
+
+    secret: {
+        chapter: "CHAPTER 04",
+        title: "THE SECRET ROOM",
+        image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1400",
+        text: "Pintu berhasil dibuka. Di dalam terdapat sebuah jurnal tua yang menjelaskan misteri rumah tersebut.",
+        notice: "Kamu menemukan jurnal rahasia.",
+        choices: [
+            ["BACA JURNAL", "ending1"],
+            ["KELUAR DARI RUMAH", "ending2"]
+        ]
+    },
+
+    ending1: {
+        chapter: "FINAL CHAPTER",
+        title: "THE TRUTH",
+        image: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1400",
+        text: "Kamu berhasil menemukan jurnal dan mengungkap sebagian rahasia rumah. Namun sebuah halaman terakhir menunjukkan bahwa masih ada sesuatu yang tersembunyi.",
+        notice: "ENDING 01 — THE TRUTH",
+        ending: true
+    },
+
+    ending2: {
+        chapter: "FINAL CHAPTER",
+        title: "THE UNKNOWN",
+        image: "https://images.unsplash.com/photo-1511497584788-876760111969?w=1400",
+        text: "Kamu meninggalkan rumah tanpa membaca jurnal. Jalan pulang terasa lebih panjang dari sebelumnya. Misteri itu tetap belum terpecahkan.",
+        notice: "ENDING 02 — THE UNKNOWN",
+        ending: true
+    }
+};
+
+// NAVIGATION
+
+function show(id) {
+    document.querySelectorAll(".panel").forEach(panel => {
+        panel.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+}
+
+function notify(text) {
+    const message = document.getElementById("message");
+
+    message.textContent = text;
+    message.classList.add("show");
+
+    setTimeout(() => {
+        message.classList.remove("show");
+    }, 2200);
+}
+
+// INVENTORY
+
+function addItem(item) {
+    if (!inventory.includes(item)) {
+        inventory.push(item);
+        updateInventory();
+        notify("ITEM ADDED: " + item);
+    }
+}
+
+function hasItem(item) {
+    return inventory.includes(item);
+}
+
+function updateInventory() {
+    const area = document.getElementById("items");
+
+    area.innerHTML = inventory.length
+        ? inventory.map(item =>
+            `<span class="item">✦ ${item}</span>`
+          ).join("")
+        : '<span class="item">EMPTY</span>';
+}
+
+// GAME
+
+function newGame() {
+    inventory = [];
+    updateInventory();
+    show("game");
+    loadScene("forest");
+}
+
+function loadScene(id) {
+    const data = scenes[id];
+
+    if (!data) return;
+
+    if (id === "secret" && !hasItem("Rusty Key")) {
+        notify("YOU NEED THE RUSTY KEY!");
+        return;
+    }
+
+    if (id === "puzzle") {
+        document.getElementById("puzzleArea")
+            .classList.remove("hidden");
+    } else {
+        document.getElementById("puzzleArea")
+            .classList.add("hidden");
+    }
+
+    if (id === "garden" && !hasItem("Rusty Key")) {
+        addItem("Rusty Key");
+    }
+
+    document.getElementById("chapter").textContent =
+        data.chapter;
+
+    document.getElementById("sceneTitle").textContent =
+        data.title;
+
+    document.getElementById("sceneLabel").textContent =
+        data.title;
+
+    document.getElementById("sceneText").textContent =
+        data.text;
+
+    document.getElementById("notice").textContent =
+        data.notice;
+
+    document.getElementById("scene").style.backgroundImage =
+        `linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.5)),url("${data.image}")`;
+
+    const choices = document.getElementById("choices");
+
+    choices.innerHTML = "";
+
+    if (data.ending) {
+        choices.innerHTML = `
+            <button onclick="newGame()">PLAY AGAIN</button>
+            <button onclick="show('home')">MAIN MENU</button>
+        `;
+        return;
+    }
+
+    data.choices.forEach(choice => {
+        const btn = document.createElement("button");
+
+        btn.textContent = choice[0];
+
+        btn.addEventListener("click", () => {
+            loadScene(choice[1]);
+        });
+
+        choices.appendChild(btn);
+    });
+
+    if (id === "garden") {
+        choices.innerHTML += `
+            <button onclick="loadScene('entrance')">
+                KEMBALI
+            </button>
+        `;
+    }
+}
+
+// PUZZLE
+
+function checkCode() {
+    const code = document.getElementById("codeInput").value;
+
+    if (code === "1937") {
+        document.getElementById("codeInput").value = "";
+        notify("DOOR UNLOCKED!");
+        loadScene("secret");
+    } else {
+        notify("WRONG CODE! TRY AGAIN.");
+        document.getElementById("scene")
+            .classList.add("shake");
+
+        setTimeout(() => {
+            document.getElementById("scene")
+                .classList.remove("shake");
+        }, 400);
+    }
+}
+
+// FLASHLIGHT
+
+const scene = document.getElementById("scene");
+
+function moveFlashlight(x, y) {
+    const rect = scene.getBoundingClientRect();
+
+    const px = Math.max(0, Math.min(100,
+        ((x - rect.left) / rect.width) * 100
+    ));
+
+    const py = Math.max(0, Math.min(100,
+        ((y - rect.top) / rect.height) * 100
+    ));
+
+    document.getElementById("flashlight").style.setProperty(
+        "--x", px + "%"
+    );
+
+    document.getElementById("flashlight").style.setProperty(
+        "--y", py + "%"
+    );
+}
+
+scene.addEventListener("mousemove", event => {
+    moveFlashlight(event.clientX, event.clientY);
+});
+
+scene.addEventListener("touchmove", event => {
+    const touch = event.touches[0];
+    moveFlashlight(touch.clientX, touch.clientY);
+}, {passive:true});
+
+// AMBIENCE SOUND
+
+function toggleSound() {
+    if (!soundOn) {
+        try {
+            const AudioContext =
+                window.AudioContext || window.webkitAudioContext;
+
+            if (!AudioContext) {
+                notify("AUDIO NOT SUPPORTED");
+                return;
+            }
+
+            audioContext = new AudioContext();
+
+            oscillator = audioContext.createOscillator();
+            gainNode = audioContext.createGain();
+
+            oscillator.type = "sine";
+            oscillator.frequency.value = 48;
+
+            gainNode.gain.value = 0.035;
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.start();
+
+            soundOn = true;
+
+            document.getElementById("soundButton")
+                .textContent = "AMBIENCE: ON";
+
+        } catch(error) {
+            notify("SOUND COULD NOT START");
+        }
+
+    } else {
+        if (oscillator) {
+            oscillator.stop();
+            oscillator = null;
+        }
+
+        if (audioContext) {
+            audioContext.close();
+            audioContext = null;
+        }
+
+        soundOn = false;
+
+        document.getElementById("soundButton")
+            .textContent = "AMBIENCE: OFF";
+    }
+}
+
+</script>
+
+</body>
+</html>
